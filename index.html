@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>口鏡裡的康寧玻璃｜3D 拆解</title>
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="互動 3D 爆炸圖網頁：一支口腔數位探測口鏡（握柄、檢查與固化外罩、病患端鏡面螢幕、充電座台）可以拉開拆解、點選零件看材料卡。重點說明各片康寧玻璃（Gorilla Glass Victus 2、抗菌大猩猩、Lotus NXT、Fibrance 光纖）的規格、用途與出處，並整理不可取代性與待驗證清單。像一份可轉動的工程零件目錄。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 與決賽簡報 v2 同一套「未來科技編輯風」：冷靜、精確、像技術期刊的圖版
+   IDEA: 一張附細格線的工程圖版，左邊是可拆的 3D 圖（FIG.），右邊是材料規格表
+   PICTURE: 淡底格線上的白色握柄爆炸圖，康寧玻璃用電光藍標籤標出
+   COLOUR and TYPE: 白 #FFFFFF、石墨灰 #2B2B2B、次要 #6B6B6B、格線 #E6EAF2、淡底 #F7F9FC、電光藍 #2F6BFF 只標重點；微軟正黑體
+   LAYOUT: 頁首標籤列＋標題＋六種材料索引；3D 圖版與材料卡等高；其後不可取代性、待驗證、出處，每段以「NN / 英文　中文」標籤起頭 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111418);--ink:light-dark(#2B2B2B,#E8EBF0);--mute:light-dark(#6B6B6B,#9AA3AE);--line:light-dark(#E6EAF2,#262C34);--soft:light-dark(#F7F9FC,#171B21);--grid:light-dark(#F1F4F9,#181D24);--acc:light-dark(#2F6BFF,#6F9BFF);--warn:light-dark(#D64545,#FF8A80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:80px 80px}
+a{color:var(--acc)}
+.band{padding:clamp(28px,3.5vw,56px) max(4vw,16px)}
+.wrap{max-width:1280px;margin:0 auto}
+.kick{display:flex;justify-content:space-between;gap:12px;font-size:13px;font-weight:700;color:var(--acc);padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.kick span:last-child{color:var(--mute);font-weight:400}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.1;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,34px);line-height:1.2;margin:0 0 16px;font-weight:700;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px;line-height:1.3}
+.lab{display:block;font-size:13px;font-weight:700;color:var(--acc);margin-bottom:6px}
+.lede{max-width:70ch;color:var(--mute);margin:0}
+.note{font-size:13px;color:var(--mute)}
+header.band{padding-bottom:20px}
+.idx{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:24px;border-top:1px solid var(--line)}
+.idx button{text-align:left;background:transparent;border:0;border-top:2px solid transparent;margin-top:-1px;padding:12px 14px 12px 0;color:var(--ink);font-family:inherit;font-size:15px;line-height:1.35;cursor:pointer;min-height:64px}
+.idx button b{display:block;color:var(--acc);font-size:13px;margin-bottom:2px}
+.idx button:hover,.idx button.on{border-top-color:var(--acc)}
+.top{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:24px;align-items:stretch;height:min(80vh,700px)}
+.box{background:var(--soft);border:1px solid var(--line);position:relative;display:flex;flex-direction:column;height:100%;color:#2B2B2B;
+ background-image:linear-gradient(#EDF1F7 1px,transparent 1px),linear-gradient(90deg,#EDF1F7 1px,transparent 1px);background-size:40px 40px;background-color:#F7F9FC}
+.tabs{display:flex;gap:0;padding:0 14px;position:relative;z-index:3;border-bottom:1px solid #E6EAF2;background:#fff;overflow-x:auto}
+.tabs a{flex:none;color:#6B6B6B;text-decoration:none;padding:12px 14px;font-size:15px;min-height:46px;display:inline-flex;align-items:center;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a[aria-current=page]{color:#2F6BFF;border-bottom-color:#2F6BFF;font-weight:700}
+.fig{position:relative;flex:1;min-height:420px;touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.hot{position:absolute;left:0;top:0;z-index:2;transform:translate(-50%,-50%);background:#fff;color:#2F6BFF;border:1.5px solid #2F6BFF;font-family:inherit;font-weight:700;font-size:13px;line-height:1;padding:7px 10px;white-space:nowrap;cursor:pointer;min-height:32px}
+.hot.on{background:#2F6BFF;color:#fff}
+.hot:focus-visible,.tabs a:focus-visible,button:focus-visible,input:focus-visible,.fig:focus-visible{outline:2px solid #2F6BFF;outline-offset:2px}
+.load{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:#6B6B6B;z-index:1;pointer-events:none}
+.imgnote{position:absolute;left:14px;bottom:8px;margin:0;font-size:12px;color:#6B6B6B;pointer-events:none;z-index:1}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 14px;border-top:1px solid #E6EAF2;background:#fff;position:relative;z-index:3}
+.ctl label{display:flex;align-items:center;gap:8px;font-size:14px;color:#2B2B2B}
+.ctl input[type=range]{width:min(240px,50vw);accent-color:#2F6BFF;height:32px}
+.ctl input[type=checkbox]{accent-color:#2F6BFF;width:18px;height:18px}
+.seg{display:inline-flex;border:1px solid #E6EAF2}
+.seg button{background:#fff;border:0;color:#6B6B6B;font-family:inherit;font-size:14px;padding:8px 12px;min-height:38px;cursor:pointer}
+.seg button+button{border-left:1px solid #E6EAF2}
+.seg button[aria-pressed=true]{background:#2F6BFF;color:#fff;font-weight:700}
+.ctl .hint{font-size:13px;color:#6B6B6B;margin-left:auto}
+.cap{font-size:12px;color:var(--mute);margin:8px 0 0;padding-top:6px;border-top:1px solid var(--line)}
+.panel{border:1px solid var(--line);border-top:2px solid var(--acc);padding:18px 20px;overflow:auto;height:100%;background:var(--bg)}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid var(--line);color:var(--mute);margin:0 6px 6px 0}
+.chip.cg{border-color:var(--acc);color:var(--acc);font-weight:700}
+.role{font-weight:700;margin:8px 0 4px}
+.why{color:var(--mute);margin:0 0 12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:700;border-bottom:1px solid var(--ink)}
+.src{font-size:12px;white-space:nowrap;padding:1px 6px;border:1px solid var(--line);color:var(--mute);text-decoration:none;display:inline-block}
+.src.s規格,.src.s文獻{color:var(--acc);border-color:var(--acc)}.src.s待驗證{color:var(--warn);border-color:var(--warn);font-weight:700}
+.verdict{margin:16px 0 0;padding:12px 0 0;border-top:2px solid var(--acc);font-weight:700}
+.list{display:grid;gap:0;margin-top:10px;border-top:1px solid var(--line)}
+.list button{display:flex;justify-content:space-between;gap:10px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:12px 2px;font-family:inherit;font-size:15px;cursor:pointer;min-height:46px}
+.list button:hover{color:var(--acc)}
+.list button b{color:var(--acc);font-weight:700;white-space:nowrap;font-size:13px}
+.back{background:none;border:0;color:var(--acc);font-family:inherit;font-size:14px;cursor:pointer;padding:6px 0;min-height:36px}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1.6fr) 110px;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.row:first-child{border-top:2px solid var(--ink)}
+.row .nm{font-weight:700}.row .nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.need span{display:inline-block;margin:0 6px 6px 0;padding:2px 8px;border:1px solid var(--line);font-size:13px}
+.lv{font-size:14px;font-weight:700;text-align:right;color:var(--acc)}.lv i{display:block;height:4px;background:var(--line);margin-top:8px}.lv i b{display:block;height:100%;background:var(--acc)}
+.lv.弱,.lv.中{color:var(--ink)}.lv.弱 i b,.lv.中 i b{background:var(--ink)}
+ol.refs{padding-left:0;list-style:none;font-size:14px;margin:0}ol.refs li{padding:6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}ol.refs b{color:var(--acc);display:inline-block;width:3em}
+footer{border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr);height:auto}.box,.panel{height:auto}.idx{grid-template-columns:repeat(3,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr)}.lv{text-align:left;max-width:180px}.ctl .hint{margin-left:0}}
+@media(max-width:600px){table{font-size:13px}.fig{min-height:300px}.idx{grid-template-columns:repeat(2,minmax(0,1fr))}.kick span:last-child{display:none}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div class="kick"><span>2026 康寧創星家創新應用競賽｜反口特警組</span><span>全口智慧數位探測口鏡</span></div>
+<h1>拆開一支智慧口鏡，看康寧玻璃守住哪幾關</h1>
+<div class="idx" id="idx" aria-label="六種康寧材料"></div>
+</div></header>
+
+<main>
+<section class="band" style="padding-top:0"><div class="wrap"><span class="lab">01 / EXPLODED VIEW　3D 拆解</span></div><div class="wrap top">
+ <div class="box">
+  <nav class="tabs" aria-label="場景">
+   <a href="#handle" data-s="handle">握柄與外罩</a>
+   <a href="#screen" data-s="screen">病患端鏡面螢幕</a>
+   <a href="#dock" data-s="dock">充電座台</a>
+  </nav>
+  <div class="fig" id="fig"><div class="load" id="load">正在載入 3D 模型…</div><div id="hots"></div></div>
+  <div class="ctl">
+   <label for="ex">拆解 <input type="range" id="ex" min="0" max="100" value="55"></label>
+   <label><input type="checkbox" id="only"> 只看康寧材料</label>
+   <span class="seg" id="segCover" role="group" aria-label="外罩"><button data-v="P5" aria-pressed="true">檢查外罩</button><button data-v="P6" aria-pressed="false">固化外罩</button></span>
+   <span class="seg" id="segScreen" role="group" aria-label="螢幕狀態" hidden><button data-v="off" aria-pressed="true">關機＝鏡子</button><button data-v="on" aria-pressed="false">醫師投放</button></span>
+   <span class="hint" id="hint">拖曳旋轉・滾輪或雙指縮放</span>
+  </div>
+ </div>
+ <aside class="panel" id="panel" aria-live="polite"></aside>
+</div><div class="wrap"><p class="cap" id="cap">FIG. 01　本隊 3D 模型（handle.glb 與參數化重建）；尺寸與材料為設計假設，標「規格」者除外。概念設計，非工程比例。</p></div></section>
+
+<section class="band" id="irr"><div class="wrap">
+ <span class="lab">02 / IRREPLACEABILITY　不可取代性</span>
+ <h2>康寧玻璃的不可取代性</h2>
+ <div class="irr" id="irrRows" ></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <span class="lab">03 / TO VERIFY　待驗證</span>
+ <h2>待驗證清單</h2>
+ <p class="lede">以下項目目前沒有可靠出處或需要實測，網頁裡相關數字都標成「待驗證」。</p>
+ <div class="scroll" style="margin-top:12px"><table class="stack" id="todo"><thead><tr><th>#</th><th>項目</th><th>現況</th><th>怎麼補</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <span class="lab">04 / SOURCES　出處</span>
+ <h2>出處</h2>
+ <p class="note">出處等級：規格＝康寧或廠商官方規格書；宣稱＝新聞稿或產品頁；文獻＝期刊論文；試算＝用規格值計算；假設＝設計假設；待驗證＝尚無可靠出處。2026-12-08 重新核對官方頁面。</p>
+ <ol class="refs" id="refs"></ol>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap note">
+ 概念設計展示，非康寧公司官方資料。Corning、Gorilla、Victus、Lotus、Fibrance、Pyrex 等為其所有者的商標。3D 尺寸多為設計假設，詳見各零件說明。
+</div></footer>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

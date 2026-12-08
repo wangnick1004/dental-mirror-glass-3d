@@ -51,11 +51,11 @@ function overview() {
 function card(k) {
   const p = PART[k];
   if (!p.m) {
-    panel.innerHTML = `<button class="back" type="button" data-back>← 回到零件清單</button><h3>${esc(p.t)}</h3><span class="chip">${esc(p.tag)}</span><p>${esc(p.d)}</p><p class="note">尺寸來自本團隊 Blender 建模說明，多為設計假設；網頁模型為簡化版。</p>`;
+    panel.innerHTML = `<div class="cardnav"><button class="back" type="button" data-back>← 回到零件清單</button><button class="back up" type="button" data-up>↑ 回到 3D 圖</button></div><h3>${esc(p.t)}</h3><span class="chip">${esc(p.tag)}</span><p>${esc(p.d)}</p><p class="note">尺寸來自本團隊 Blender 建模說明，多為設計假設；網頁模型為簡化版。</p>`;
     return;
   }
   const m = MAT[p.m];
-  panel.innerHTML = `<button class="back" type="button" data-back>← 回到零件清單</button>
+  panel.innerHTML = `<div class="cardnav"><button class="back" type="button" data-back>← 回到零件清單</button><button class="back up" type="button" data-up>↑ 回到 3D 圖</button></div>
   <h3>${esc(m.name)}</h3><span class="chip cg">${esc(m.code)}</span><span class="chip">${esc(m.kind)}</span>
   <p class="role">${esc(p.t)}：${esc(m.role)}</p><p class="why">${esc(m.why)}</p>
   <table class="stack"><thead><tr><th>性質</th><th>數值</th><th>出處</th></tr></thead><tbody>${m.specs.map(s => `<tr><td>${esc(s[0])}</td><td>${esc(s[1])}</td><td>${srcChip(s[2], s[3])}</td></tr>`).join('')}</tbody></table>
@@ -76,8 +76,10 @@ function placeHots() {
     b.style.top = `${Math.min(h - 20, Math.max(20, p[1] + (hs[3] || 0)))}px`;
   });
 }
-panel.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.back !== undefined) select(null); else if (b.dataset.k) select(b.dataset.k); });
-hotsEl.addEventListener('click', e => { const b = e.target.closest('.hot'); if (b) select(b.dataset.k); });
+const narrow = matchMedia('(max-width:900px)');
+const toCard = () => { if (narrow.matches && S.sel) panel.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); };
+panel.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.up !== undefined) { fig.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); return; } if (b.dataset.back !== undefined) select(null); else if (b.dataset.k) select(b.dataset.k); });
+hotsEl.addEventListener('click', e => { const b = e.target.closest('.hot'); if (b) { select(b.dataset.k); toCard(); } });
 function go(s) {
   if (!SCENES.includes(s)) s = 'handle';
   S.cur = s;
@@ -97,7 +99,7 @@ fig.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
 fig.addEventListener('pointerup', e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || e.target.closest('.hot') || !view) return;
   const r = fig.getBoundingClientRect();
-  select(view.pick(e.clientX - r.left, e.clientY - r.top));
+  select(view.pick(e.clientX - r.left, e.clientY - r.top)); toCard();
 });
 const hasGL = !params.has('img') && (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
 
@@ -268,7 +270,7 @@ function startGL() {
     if (b.isEmpty()) return null;
     const c = b.getCenter(new THREE.Vector3()), r = b.getSize(new THREE.Vector3()).length() / 2;
     const vf = camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * asp);
-    return [c, r / Math.sin(Math.min(vf, hf) / 2) * (asp < 1 ? 1.02 : 0.78) ];
+    return [c, r / Math.sin(Math.min(vf, hf) / 2) * (asp < 1 ? 1.02 : asp < 1.4 ? 0.98 : 0.78)];
   }
   function frameScene() {
     const f = fit(S.cur, Math.max(S.ex, 0.55), (fig.clientWidth || 800) / (fig.clientHeight || 420)); if (!f) return;

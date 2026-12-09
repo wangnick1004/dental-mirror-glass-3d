@@ -1,0 +1,10 @@
+{
+ "mean": [0.485, 0.456, 0.406],
+ "std": [0.229, 0.224, 0.225],
+ "input_size": 128,
+ "score": "cls_prob",
+ "threshold": 0.44117215275764465,
+ "pixel_threshold": 0.3,
+ "model": "model.onnx",
+ "model_note": "第 15 課 MobileNetV2＋U-Net＋分類頭（2 個種子集成）；權重以半精度儲存、計算為全精度；71 張測試照片提醒結果與原模型完全一致"
+}

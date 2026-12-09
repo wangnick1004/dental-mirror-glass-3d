@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>口腔照片 AI 提醒示範</title>
+<meta name="claude:search" content="手機上就能試的口腔照片 AI 示範頁。選一張口腔照片或用範例照片，模型直接在瀏覽器裡計算，告訴你這張照片是否建議請牙醫師看看，並在需要提醒時用紅線框出可疑位置。白底、單欄、像一張檢查回報單。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE: 臨床、冷靜、一張檢查回報單；不嚇人也不保證
+   IDEA: 牙科門診的篩檢回報單：照片在上、判讀一行、數字三格、附註在下
+   PICTURE: 使用者自己的口腔照片，需要提醒時疊紅色框線
+   COLOUR and TYPE: 白底＋墨色，深青 #0b6e78 為操作色，提醒用朱紅 #c2361b；Noto Sans TC
+   LAYOUT: 單欄 720px，手機優先：標題→照片→判讀→範例→說明 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1517);--panel:light-dark(#f5f7f7,#162124);--ink:light-dark(#14211f,#e4ecec);
+  --muted:light-dark(#566664,#9aaeb0);--line:light-dark(#d8e0e0,#2a393c);
+  --acc:light-dark(#0b6e78,#47b7c2);--acc-ink:light-dark(#ffffff,#05232a);
+  --flag:light-dark(#c2361b,#ff8f73);--flag-bg:light-dark(#fdece7,#3a1d16);
+  --calm:light-dark(#2e5a50,#93d1c0);--calm-bg:light-dark(#e8f2ef,#192e29);
+  --warn:light-dark(#6f4700,#f0c878);--warn-bg:light-dark(#fff5e1,#302510)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:16px}
+h1{font-size:clamp(26px,6vw,34px);line-height:1.1;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:6px 0 0;font-size:15px}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:14px}
+.result{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.stage{background:#000;display:flex;justify-content:center;min-height:200px;align-items:center}
+.stage canvas{display:block;max-width:100%;height:auto;max-height:58vh}
+.verdict{padding:14px 16px;font-weight:500;font-size:17px}
+.verdict.flag{background:var(--flag-bg);color:var(--flag)}
+.verdict.calm{background:var(--calm-bg);color:var(--calm)}
+.verdict.idle{color:var(--muted)}
+.bar{margin:0 16px 12px;height:10px;border-radius:5px;background:var(--line);position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--acc)}
+.bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.barlbl{display:flex;justify-content:space-between;margin:0 16px 10px;font-size:13px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);margin:0}
+.stats div{padding:10px 14px;border-right:1px solid var(--line)}.stats div:last-child{border-right:0}
+.stats dt{font-size:13px;color:var(--muted)}.stats dd{margin:0;font-variant-numeric:tabular-nums;font-size:18px;font-weight:500;white-space:nowrap}
+.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:48px;border:0;border-radius:10px;background:var(--acc);color:var(--acc-ink);font:inherit;font-weight:700;padding:0 20px;cursor:pointer}
+.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+.btn:focus-visible,.ex:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.status{font-size:14px;color:var(--muted)}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;flex-basis:100%}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ex{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0;overflow:hidden;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.ex img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.ex span{display:block;padding:6px 8px;font-size:13px;line-height:1.35}.ex em{font-style:normal;color:var(--muted);display:block}
+.ex[aria-current=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+h2{font-size:17px;margin:0 0 8px}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+details summary{cursor:pointer;font-weight:500;min-height:32px}
+details li,details p{font-size:15px}details ol,details ul{padding-left:1.2em}
+.small{font-size:13px;color:var(--muted);margin:6px 0 0}
+@media(max-width:480px){.stats dd{font-size:16px}.stats div{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>口腔照片 AI 提醒示範</h1>
+    <p class="sub">拍一張口腔照片，模型直接在你的手機裡判斷要不要提醒「請牙醫師看看」。照片不會上傳。</p>
+  </header>
+
+  <div class="warn" role="note"><b>學習用原型，不是醫療器材，不能用來診斷。</b>沒有提醒不代表沒有問題；口內傷口兩週沒好，請直接就醫。</div>
+
+  <section class="pick" aria-label="選擇照片">
+    <label class="btn" id="pickBtn" for="fileInput" aria-disabled="true">拍照或選照片</label>
+    <input id="fileInput" type="file" accept="image/*" hidden>
+    <span class="status" id="status" aria-live="polite">載入模型中…</span>
+    <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+  </section>
+
+  <section class="result" aria-label="結果">
+    <div class="stage"><canvas id="view" width="640" height="480" aria-label="照片與模型框出的區域"></canvas></div>
+    <div class="verdict idle" id="verdict">模型下載完成後，會先自動跑第一張範例。</div>
+    <div class="barlbl"><span>提醒分數 <b id="sScore">–</b></span><span>門檻 0.44</span></div>
+    <div class="bar" aria-hidden="true"><i id="scoreBar" style="width:0"></i><b style="left:44.1%"></b></div>
+    <dl class="stats">
+      <div><dt>框出面積</dt><dd id="sArea">–</dd></div>
+      <div><dt>手機計算時間</dt><dd id="sMs">–</dd></div>
+      <div><dt>照片去向</dt><dd>不離開手機</dd></div>
+    </dl>
+  </section>
+
+  <section aria-label="範例照片">
+    <h2>範例照片</h2>
+    <div class="examples" id="examples"></div>
+    <p class="small">出自 SMART-OM 公開資料集的測試集（模型訓練時沒看過），類別是醫師標註。</p>
+  </section>
+
+  <details>
+    <summary>模型怎麼判斷</summary>
+    <ol>
+      <li>照片補黑邊成正方形，縮成 128×128，用 ImageNet 的平均與標準差標準化。</li>
+      <li>模型是在 ImageNet 預訓練過的 MobileNetV2 當「眼睛」，接上 U-Net 解碼器畫出可疑區域，再加一個分類頭給整張照片一個 0～1 的提醒分數。兩個不同起始的模型取平均。</li>
+      <li>提醒分數 ≥ 0.44 才提醒（這個門檻在驗證集上選定），並用紅線框出解碼器認為可疑（機率 &gt; 0.3）的位置。分數低於門檻時不畫框，避免「有框卻不提醒」的矛盾畫面。</li>
+      <li>只提醒「口腔潛在惡性病變」與「口腔癌」；「正常變異」（如白色水腫、色素）設計上不提醒。</li>
+    </ol>
+    <p>整個計算用 onnxruntime-web 在瀏覽器裡完成。第一次要下載約 25 MB（推論引擎＋模型），之後同一支手機會快很多。</p>
+  </details>
+
+  <details>
+    <summary>成績、資料來源與限制</summary>
+    <ul>
+      <li>測試集 71 張照片、35 位病人（探索性結果，這組測試集已被看過多次）：敏感度 0.83、特異度 0.77、AUC 0.876。一般正常照片誤報約 4%；正常變異仍有約 40% 會被提醒；3 張口腔癌照片漏掉 1 張。</li>
+      <li>訓練資料：Madan Kumar PD, et al. SMART-OM. <i>Scientific Data</i> 2026. doi:10.1038/s41597-026-06954-5（CC BY 4.0）。範例照片出自同一資料集，未經修改。</li>
+      <li>資料來自印度的手機照片、單一計畫，不能直接推論到台灣臨床族群；外部資料驗證尚未完成。</li>
+      <li>「可疑區域」是醫師在照片上圈的外觀範圍，不是病理診斷。</li>
+      <li>這是團隊自學建立的原型；產品設計中的模型另行開發與驗證。</li>
+    </ul>
+  </details>
+</div>
+
+<script type="module">
+import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.bundle.min.mjs';
+{
+const EXAMPLES = [
+  { file: 'examples/opmd_SMITA00291_R_RB.jpg', label: '口腔潛在惡性病變', note: '右頰黏膜' },
+  { file: 'examples/cancer_6098.jpg', label: '口腔癌', note: '左頰黏膜' },
+  { file: 'examples/normal_SMITA00316_R_LL.jpg', label: '醫師標為正常', note: '下唇' },
+];
+const $ = (id) => document.getElementById(id);
+let cfg, session, current = null, busy = false;
+const setStatus = (t) => { $('status').textContent = t; };
+const setProg = (f) => { $('progBar').style.width = Math.round(f * 100) + '%'; };
+
+async function fetchBytes(url, label, from, to) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(label + ' 下載失敗（' + res.status + '）');
+  const total = Number(res.headers.get('Content-Length')) || 0;
+  if (!res.body || !total) { const b = new Uint8Array(await res.arrayBuffer()); setProg(to); return b; }
+  const reader = res.body.getReader(), parts = []; let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    parts.push(value); got += value.length;
+    setStatus(`下載${label}… ${(got / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`);
+    setProg(from + (to - from) * got / total);
+  }
+  const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+
+function b64ToBytes(txt) {
+  const bin = atob(txt.trim()), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function boot() {
+  cfg = await (await fetch('config.json')).json();
+  renderExamples();
+  ort.env.wasm.numThreads = 1;
+  ort.env.wasm.wasmBinary = (await fetchBytes('ort-wasm-simd-threaded.wasm', '推論引擎', 0, 0.45)).buffer;
+  let model = await fetchBytes(cfg.model, '模型', 0.45, 1);
+  if (cfg.model.endsWith('.b64.txt')) model = b64ToBytes(new TextDecoder().decode(model));
+  setStatus('建立模型…');
+  session = await ort.InferenceSession.create(model, { executionProviders: ['wasm'] });
+  $('pickBtn').setAttribute('aria-disabled', 'false');
+  setStatus('模型就緒，可以拍照或點範例');
+  await runFromUrl(EXAMPLES[0].file, 0);
+}
+
+function renderExamples() {
+  $('examples').innerHTML = EXAMPLES.map((ex, i) =>
+    `<button class="ex" type="button" id="ex${i}"><img src="${ex.file}" alt="${ex.label}範例照片" loading="lazy"><span>${ex.label}<em>${ex.note}</em></span></button>`).join('');
+  EXAMPLES.forEach((ex, i) => $('ex' + i).addEventListener('click', async () => { await runFromUrl(ex.file, i); document.querySelector('.result').scrollIntoView({ block: 'start' }); }));
+}
+const markExample = (i) => EXAMPLES.forEach((_, k) => $('ex' + k).setAttribute('aria-current', k === i ? 'true' : 'false'));
+
+async function loadImage(src) { const img = new Image(); img.decoding = 'async'; img.src = src; await img.decode(); return img; }
+async function runFromUrl(url, i) { if (!session) return; markExample(i); await handleImage(await loadImage(url)); }
+
+$('fileInput').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  markExample(-1);
+  const url = URL.createObjectURL(f);
+  try { await handleImage(await loadImage(url)); }
+  catch (err) { setStatus('讀不到這張照片：' + err.message); }
+  finally { URL.revokeObjectURL(url); e.target.value = ''; }
+});
+
+// 補黑邊成正方形後縮成 128×128（與訓練時相同的 letterbox）
+function letterbox(img, S) {
+  const W = img.naturalWidth, H = img.naturalHeight, side = Math.max(W, H);
+  const top = Math.floor((side - H) / 2), left = Math.floor((side - W) / 2);
+  const c = document.createElement('canvas'); c.width = S; c.height = S;
+  const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, S, S);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  const k = S / side; g.drawImage(img, left * k, top * k, W * k, H * k);
+  return { canvas: c, W, H, side, top, left };
+}
+
+function toTensor(c128) {
+  const S = c128.width, px = c128.getContext('2d').getImageData(0, 0, S, S).data, x = new Float32Array(3 * S * S);
+  for (let i = 0; i < S * S; i++) for (let ch = 0; ch < 3; ch++) x[ch * S * S + i] = (px[i * 4 + ch] / 255 - cfg.mean[ch]) / cfg.std[ch];
+  return new ort.Tensor('float32', x, [1, 3, S, S]);
+}
+
+async function handleImage(img) {
+  if (busy || !session) return;
+  busy = true; setStatus('計算中…');
+  try {
+    const lb = letterbox(img, cfg.input_size); current = { img, lb };
+    const t0 = performance.now();
+    const out = await session.run({ image: toTensor(lb.canvas) });
+    const ms = performance.now() - t0;
+    const seg = out.seg_prob.data, score = out.cls_prob.data[0];
+    let n = 0; for (let i = 0; i < seg.length; i++) if (seg[i] > cfg.pixel_threshold) n++;
+    current.result = { seg, score, area: n / seg.length, ms, flag: score >= cfg.threshold };
+    drawView(); showResult(); setStatus('完成，可以再換一張');
+  } catch (err) {
+    setStatus('失敗：' + err.message);
+    showVerdict('idle', '這次沒有算出結果，請重新整理頁面再試。');
+  } finally { busy = false; }
+}
+
+// 128 的可疑區域放大回原圖座標，只畫外框線
+function drawView() {
+  const { img, lb, result: r } = current, v = $('view');
+  const k = Math.min(1, 1024 / Math.max(lb.W, lb.H));
+  v.width = Math.round(lb.W * k); v.height = Math.round(lb.H * k);
+  const g = v.getContext('2d'); g.drawImage(img, 0, 0, v.width, v.height);
+  if (!r.flag) return;
+  const S = cfg.input_size, U = 512;
+  const m = document.createElement('canvas'); m.width = S; m.height = S;
+  const mg = m.getContext('2d'), id = mg.createImageData(S, S);
+  for (let i = 0; i < S * S; i++) id.data[i * 4 + 3] = Math.round(Math.min(1, r.seg[i]) * 255);
+  mg.putImageData(id, 0, 0);
+  const u = document.createElement('canvas'); u.width = U; u.height = U;
+  const ug = u.getContext('2d'); ug.imageSmoothingEnabled = true; ug.drawImage(m, 0, 0, U, U);
+  const a = ug.getImageData(0, 0, U, U).data, on = (x, y) => x >= 0 && y >= 0 && x < U && y < U && a[(y * U + x) * 4 + 3] > cfg.pixel_threshold * 255;
+  const e = ug.createImageData(U, U);
+  for (let y = 0; y < U; y++) for (let x = 0; x < U; x++) {
+    if (on(x, y) && (!on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1))) {
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= U || yy >= U) continue;
+        const j = (yy * U + xx) * 4; e.data[j] = 235; e.data[j + 1] = 40; e.data[j + 2] = 30; e.data[j + 3] = 255;
+      }
+    }
+  }
+  ug.clearRect(0, 0, U, U); ug.putImageData(e, 0, 0);
+  g.imageSmoothingEnabled = true;
+  g.drawImage(u, -lb.left * k, -lb.top * k, lb.side * k, lb.side * k);
+}
+
+function showVerdict(kind, text) { const el = $('verdict'); el.className = 'verdict ' + kind; el.textContent = text; }
+function showResult() {
+  const r = current.result;
+  $('sScore').textContent = r.score.toFixed(2);
+  $('scoreBar').style.width = (r.score * 100).toFixed(1) + '%';
+  $('sArea').textContent = r.flag ? (r.area * 100).toFixed(1) + '%' : '未畫框';
+  $('sMs').textContent = Math.round(r.ms) + ' ms';
+  if (r.flag) showVerdict('flag', `建議請牙醫師看看紅線框起來的位置（提醒分數 ${r.score.toFixed(2)}，超過門檻 0.44）。`);
+  else showVerdict('calm', `這張照片這次不提醒（提醒分數 ${r.score.toFixed(2)}，低於門檻 0.44）。這不是「正常」的判定，有疑慮仍請就醫。`);
+}
+
+window.__demo = { get result() { return current && current.result && { score: current.result.score, area: current.result.area, flag: current.result.flag }; }, runFromUrl };
+boot().catch((err) => { setStatus('載入失敗：' + err.message); showVerdict('idle', '模型載入失敗。請確認網路後重新整理。'); });
+}
+</script>
+</body>
+</html>
